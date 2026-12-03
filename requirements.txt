@@ -4,3 +4,4 @@ librosa
 tensorflow
 numpy
 python-multipart
+edge-tts
