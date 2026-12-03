@@ -1,4 +1,4 @@
-# Nyx
+
 # NYX — Duyguya Duyarlı Sesli & Yazılı Asistan
 
 NYX; kullanıcının sesinden duygu analizi yapabilen, özelleştirilebilir karakter modlarına sahip ve yanıtlarını **backend tarafında `edge-tts` (`tr-TR-EmelNeural`) ile Türkçe kadın sesiyle** seslendiren sohbet asistanıdır.
