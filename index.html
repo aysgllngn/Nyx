@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NYX — Duyguya Duyarlı Sesli &amp; Yazılı Asistan</title>
+  <style>
+    :root[data-theme="dark"] {
+      --bg: #070b14;
+      --bg-grad: radial-gradient(circle at 20% 15%, rgba(56, 189, 248, 0.16), transparent 45%),
+                 radial-gradient(circle at 85% 80%, rgba(168, 85, 247, 0.14), transparent 45%),
+                 #070b14;
+      --card: rgba(15, 23, 42, 0.78);
+      --card-solid: #111827;
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --user-bubble: linear-gradient(135deg, #0284c7, #4f46e5);
+      --bot-bubble: rgba(30, 41, 59, 0.88);
+      --input-bg: rgba(15, 23, 42, 0.92);
+      --danger: #fb7185;
+      --ok: #34d399;
+    }
+
+    :root[data-theme="light"] {
+      --bg: #f8fafc;
+      --bg-grad: radial-gradient(circle at 18% 15%, rgba(56, 189, 248, 0.18), transparent 45%),
+                 radial-gradient(circle at 85% 80%, rgba(244, 114, 182, 0.16), transparent 45%),
+                 #f8fafc;
+      --card: rgba(255, 255, 255, 0.84);
+      --card-solid: #ffffff;
+      --border: rgba(15, 23, 42, 0.12);
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #6366f1;
+      --user-bubble: linear-gradient(135deg, #0ea5e9, #6366f1);
+      --bot-bubble: #f1f5f9;
+      --input-bg: #ffffff;
+      --danger: #e11d48;
+      --ok: #059669;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg-grad);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 20px;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 860px;
+      background: var(--card);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: calc(100vh - 40px);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .orb-mini {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #e0f2fe, var(--accent), var(--accent-2));
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.55);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .orb-mini.listening {
+      transform: scale(1.12);
+      box-shadow: 0 0 26px rgba(52, 211, 153, 0.8);
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .brand-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .controls-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ok);
+    }
+
+    .dot.error {
+      background: var(--danger);
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.2s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-ghost {
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-voice {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 18px;
+    }
+
+    .btn-voice.recording {
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+    }
+
+    .btn-send {
+      background: var(--accent);
+      color: #ffffff;
+      padding: 11px 18px;
+    }
+
+    .status-bar {
+      padding: 10px 22px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .chat-area {
+      flex: 1;
+      padding: 20px 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: 58vh;
+    }
+
+    .msg {
+      max-width: 78%;
+      padding: 13px 16px;
+      border-radius: 18px;
+      line-height: 1.5;
+      font-size: 0.95rem;
+      word-wrap: break-word;
+    }
+
+    .msg.bot {
+      align-self: flex-start;
+      background: var(--bot-bubble);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 5px;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: var(--user-bubble);
+      color: #ffffff;
+      border-bottom-right-radius: 5px;
+    }
+
+    .msg-meta {
+      font-size: 0.74rem;
+      opacity: 0.78;
+      margin-bottom: 4px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .composer {
+      padding: 16px 22px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.25);
+    }
+
+    .msg-input {
+      flex: 1;
+      padding: 12px 15px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .msg-input:focus {
+      border-color: var(--accent);
+    }
+
+    .settings-drawer {
+      display: none;
+      padding: 12px 22px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(148, 163, 184, 0.06);
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      font-size: 0.85rem;
+    }
+
+    .settings-drawer.open {
+      display: flex;
+    }
+
+    .settings-drawer input {
+      flex: 1;
+      min-width: 240px;
+      padding: 7px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div id="orb" class="orb-mini"></div>
+        <div>
+          <div class="brand-title">NYX</div>
+          <div class="brand-sub">Duyguya Duyarlı Sesli &amp; Yazılı Sohbet</div>
+        </div>
+      </div>
+
+      <div class="controls-top">
+        <span class="pill">
+          <span id="connDot" class="dot"></span>
+          <span id="connLabel">Hazır</span>
+        </span>
+        <button id="ttsToggle" class="btn-ghost" type="button">Sesli Yanıt: Açık</button>
+        <button id="themeToggle" class="btn-ghost" type="button">Açık Tema</button>
+        <button id="settingsBtn" class="btn-ghost" type="button">Ayar</button>
+      </div>
+    </header>
+
+    <div id="settingsDrawer" class="settings-drawer">
+      <label for="baseUrlInput">Backend Adresi:</label>
+      <input id="baseUrlInput" type="text" value="http://127.0.0.1:8000" />
+      <button id="clearChatBtn" class="btn-ghost" type="button">Sohbeti Temizle</button>
+    </div>
+
+    <div class="status-bar">
+      <span id="statusText">Mikrofonla konuşabilir veya aşağıya mesaj yazabilirsin.</span>
+      <span id="emotionBadge">Son Duygu: —</span>
+    </div>
+
+    <main id="chatArea" class="chat-area">
+      <div class="msg bot">
+        <div class="msg-meta">NYX</div>
+        <div>Selam! İstersen konuş butonuna basıp sesli sohbet edelim, istersen buradan yaz. Bugün nasıl hissediyorsun?</div>
+      </div>
+    </main>
+
+    <form id="chatForm" class="composer">
+      <button id="voiceBtn" class="btn-voice" type="button">Konuş</button>
+      <input
+        id="messageInput"
+        class="msg-input"
+        type="text"
+        placeholder="Mesajını buraya yaz..."
+        autocomplete="off"
+      />
+      <button id="sendBtn" class="btn-send" type="submit">Gönder</button>
+    </form>
+  </div>
+
+  <script>
+    const orb = document.getElementById("orb");
+    const connDot = document.getElementById("connDot");
+    const connLabel = document.getElementById("connLabel");
+    const ttsToggle = document.getElementById("ttsToggle");
+    const themeToggle = document.getElementById("themeToggle");
+    const settingsBtn = document.getElementById("settingsBtn");
+    const settingsDrawer = document.getElementById("settingsDrawer");
+    const baseUrlInput = document.getElementById("baseUrlInput");
+    const clearChatBtn = document.getElementById("clearChatBtn");
+    const statusText = document.getElementById("statusText");
+    const emotionBadge = document.getElementById("emotionBadge");
+    const chatArea = document.getElementById("chatArea");
+    const chatForm = document.getElementById("chatForm");
+    const voiceBtn = document.getElementById("voiceBtn");
+    const messageInput = document.getElementById("messageInput");
+
+    let ttsEnabled = true;
+    let lastEmotion = "notr";
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let recognition = null;
+    let liveTranscript = "";
+    let currentAudio = null;
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    function getBaseUrl() {
+      return baseUrlInput.value.trim().replace(/\/+$/, "") || "http://127.0.0.1:8000";
+    }
+
+    function setConnectionState(ok, label) {
+      connDot.classList.toggle("error", !ok);
+      connLabel.textContent = label;
+    }
+
+    function stopCurrentAudio() {
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio.src = "";
+        currentAudio = null;
+      }
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    async function speakTurkish(text, emotion = "notr") {
+      if (!ttsEnabled || !text) return;
+      stopCurrentAudio();
+
+      try {
+        const formData = new FormData();
+        formData.append("text", text);
+        formData.append("emotion", emotion);
+
+        const res = await fetch(`${getBaseUrl()}/tts`, {
+          method: "POST",
+          body: formData,
+        });
+
+        if (!res.ok) {
+          throw new Error(`TTS HTTP ${res.status}`);
+        }
+
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const audio = new Audio(url);
+        currentAudio = audio;
+
+        audio.onended = () => {
+          URL.revokeObjectURL(url);
+          if (currentAudio === audio) {
+            currentAudio = null;
+          }
+        };
+
+        await audio.play();
+      } catch (err) {
+        console.warn("TTS hatası:", err);
+      }
+    }
+
+    function appendMessage(role, text, metaLabel = "") {
+      const box = document.createElement("div");
+      box.className = `msg ${role}`;
+
+      if (metaLabel) {
+        const meta = document.createElement("div");
+        meta.className = "msg-meta";
+        meta.textContent = metaLabel;
+        box.appendChild(meta);
+      }
+
+      const body = document.createElement("div");
+      body.textContent = text;
+      box.appendChild(body);
+
+      chatArea.appendChild(box);
+      chatArea.scrollTop = chatArea.scrollHeight;
+    }
+
+    ttsToggle.addEventListener("click", () => {
+      ttsEnabled = !ttsEnabled;
+      ttsToggle.textContent = ttsEnabled ? "Sesli Yanıt: Açık" : "Sesli Yanıt: Kapalı";
+      if (!ttsEnabled) {
+        stopCurrentAudio();
+      }
+    });
+
+    themeToggle.addEventListener("click", () => {
+      const root = document.documentElement;
+      const nextTheme = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", nextTheme);
+      themeToggle.textContent = nextTheme === "dark" ? "Açık Tema" : "Koyu Tema";
+    });
+
+    settingsBtn.addEventListener("click", () => {
+      settingsDrawer.classList.toggle("open");
+    });
+
+    clearChatBtn.addEventListener("click", () => {
+      stopCurrentAudio();
+      chatArea.innerHTML = "";
+      appendMessage("bot", "Sohbet temizlendi. Yazabilir veya konuşabilirsin.", "NYX");
+    });
+
+    // 1. Yazılı mesaj gönderme (fetch -> /chat-text)
+    chatForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = messageInput.value.trim();
+      if (!text) return;
+
+      messageInput.value = "";
+      appendMessage("user", text, "Sen");
+      statusText.textContent = "NYX yanıt hazırlıyor...";
+
+      try {
+        const response = await fetch(`${getBaseUrl()}/chat-text`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: text,
+            emotion: lastEmotion,
+          }),
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+        setConnectionState(true, "Bağlı");
+        statusText.textContent = "Hazır";
+        appendMessage("bot", data.reply, "NYX");
+        speakTurkish(data.reply, lastEmotion);
+      } catch (err) {
+        console.error(err);
+        setConnectionState(false, "Bağlantı Hatası");
+        statusText.textContent = "Backend sunucusuna ulaşılamadı.";
+        appendMessage("bot", "Şu an sunucuya bağlanamadım; backend'in açık olduğundan emin olalım.", "NYX");
+      }
+    });
+
+    // 2. Sesli mesaj gönderme (fetch -> /chat-voice)
+    async function sendVoicePayload(blob, transcript) {
+      statusText.textContent = "Sesin ve duygun analiz ediliyor...";
+      const formData = new FormData();
+      formData.append("audio", blob, "voice.webm");
+      formData.append("transcript", transcript);
+
+      try {
+        const response = await fetch(`${getBaseUrl()}/chat-voice`, {
+          method: "POST",
+          body: formData,
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+        setConnectionState(true, "Bağlı");
+        lastEmotion = data.emotion || "notr";
+        const confText = typeof data.confidence === "number" ? ` (${Math.round(data.confidence * 100)}%)` : "";
+        emotionBadge.textContent = `Son Duygu: ${lastEmotion}${confText}`;
+
+        const shownUserText = data.transcript || transcript || "(Sesli mesaj)";
+        appendMessage("user", shownUserText, `Sen • Duygu: ${lastEmotion}`);
+        appendMessage("bot", data.reply, "NYX");
+        statusText.textContent = "Yanıtlandı";
+        speakTurkish(data.reply, lastEmotion);
+      } catch (err) {
+        console.error(err);
+        setConnectionState(false, "Bağlantı Hatası");
+        statusText.textContent = "Ses isteği gönderilemedi.";
+        appendMessage("bot", "Ses isteğinde bir bağlantı sorunu oluştu.", "NYX");
+      }
+    }
+
+    voiceBtn.addEventListener("click", async () => {
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        statusText.textContent = "Kayıt tamamlanıyor...";
+        if (recognition) {
+          try { recognition.stop(); } catch (_) {}
+        }
+        mediaRecorder.stop();
+        voiceBtn.classList.remove("recording");
+        voiceBtn.textContent = "Konuş";
+        orb.classList.remove("listening");
+        return;
+      }
+
+      try {
+        liveTranscript = "";
+        audioChunks = [];
+
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream);
+
+        mediaRecorder.ondataavailable = (ev) => {
+          if (ev.data.size > 0) audioChunks.push(ev.data);
+        };
+
+        mediaRecorder.onstop = async () => {
+          stream.getTracks().forEach((track) => track.stop());
+          const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+          await sendVoicePayload(blob, liveTranscript.trim());
+        };
+
+        if (SpeechRecognition) {
+          recognition = new SpeechRecognition();
+          recognition.lang = "tr-TR";
+          recognition.interimResults = true;
+          recognition.onresult = (ev) => {
+            let combined = "";
+            for (let i = 0; i < ev.results.length; i++) {
+              combined += ev.results[i][0].transcript + " ";
+            }
+            liveTranscript = combined.trim();
+            statusText.textContent = liveTranscript ? `Algılanan: "${liveTranscript}"` : "Dinliyorum...";
+          };
+          try { recognition.start(); } catch (_) {}
+        }
+
+        mediaRecorder.start();
+        voiceBtn.classList.add("recording");
+        voiceBtn.textContent = "Bitir";
+        orb.classList.add("listening");
+        statusText.textContent = "Dinliyorum... Bitince 'Bitir'e bas.";
+      } catch (err) {
+        console.error(err);
+        statusText.textContent = "Mikrofon izni verilmedi veya mikrofon bulunamadı.";
+      }
+    });
+  </script>
+</body>
+</html>

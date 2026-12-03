@@ -1,0 +1,6 @@
+fastapi
+uvicorn[standard]
+librosa
+tensorflow
+numpy
+python-multipart
