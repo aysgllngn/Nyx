@@ -5,3 +5,4 @@ tensorflow
 numpy
 python-multipart
 edge-tts
+google-genai
