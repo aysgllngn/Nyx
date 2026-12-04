@@ -1,8 +1,9 @@
 fastapi
-uvicorn[standard]
-librosa
-tensorflow
-numpy
+uvicorn
 python-multipart
 edge-tts
 google-genai
+librosa
+numpy
+tensorflow
+python-dotenv
