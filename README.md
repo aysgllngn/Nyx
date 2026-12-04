@@ -60,3 +60,4 @@ Backend'i 8001 portunda başlattıysan sayfanın sol üstündeki Ayar menüsünd
 Durum göstergesinin Bağlı göründüğünü kontrol ettikten sonra mesaj yazarak veya Konuş butonuyla sesli olarak NYX ile sohbete başlayabilirsin.
 
 ##Ya da aşağıdaki canlı linkten direkt olarak siteye erişebilirsin!!!
+https://listenernyx.netlify.app/
