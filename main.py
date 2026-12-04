@@ -219,7 +219,12 @@ async def chat_voice(
             tmp.write(content)
             tmp_path = tmp.name
 
-        emotion, confidence = predict_emotion(tmp_path)
+        try:
+            emotion, confidence = predict_emotion(tmp_path)
+        except Exception as e:
+            # Ses dosyası okunamazsa sohbet yine de devam etsin
+            print("Duygu analizi hatası:", repr(e))
+            emotion, confidence = "notr", 0.0
         clean_text = (
             transcript.strip()
             or "Kullanıcı sesli bir mesaj gönderdi, sohbet başlat."
